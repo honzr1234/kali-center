@@ -1,6 +1,8 @@
+import re
 import sys
 from PySide6.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QPushButton, QLabel, QWidget, QLineEdit, QHBoxLayout, QScrollArea, QFrame, QTextEdit
 from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtGui import QTextCursor
 from core.modules.nmap import NmapModule
 
 class CommandWorker(QThread):
@@ -88,7 +90,7 @@ class MainWindow(QMainWindow):
         nmap_input.setPlaceholderText("Enter Target (e.g., 192.168.1.1)")
         nmap_input.setStyleSheet("background-color: #3d3d3d; color: white; padding: 8px; border: 1px solid #555;")
         
-        nmap_btn = QPushButton("Run Nmap Scan")
+        self.nmap_btn = nmap_btn = QPushButton("Run Nmap Scan")
         nmap_btn.clicked.connect(lambda: self.run_nmap(nmap_input.text()))
         
         nmap_layout.addWidget(nmap_title)
@@ -120,9 +122,20 @@ class MainWindow(QMainWindow):
         if not target:
             self.console.append("[!] Please enter a target.")
             return
-            
+
+        # The command runs through a shell, so allow only characters used in
+        # hosts and ranges, and no leading "-" (it would become an Nmap option).
+        parts = target.split()
+        if not parts or any(
+            p.startswith("-") or not re.fullmatch(r"[A-Za-z0-9._:/,%-]+", p)
+            for p in parts
+        ):
+            self.console.append("[!] Invalid target.")
+            return
+
+        self.nmap_btn.setEnabled(False)  # one scan at a time
         self.console.clear()
-        self.console.append(f"[*] Starting Nmap scan on: {target}")
+        self.console.append(f"[*] Starting Nmap scan on: {target}\n")
         
         cmd = self.nmap_module.get_command(target, [])
         self.worker = CommandWorker(cmd)
@@ -131,11 +144,13 @@ class MainWindow(QMainWindow):
         self.worker.start()
 
     def update_console(self, text):
+        # Insert at the end, then keep the view scrolled to the bottom
+        self.console.moveCursor(QTextCursor.MoveOperation.End)
         self.console.insertPlainText(text)
-        # Auto scroll to bottom
-        self.console.moveCursor(4) # Move to end of text
+        self.console.ensureCursorVisible()
 
     def scan_finished(self, code, final_output):
+        self.nmap_btn.setEnabled(True)
         self.console.append(f"\n--- Scan Complete (Exit Code: {code}) ---")
         if code != 0:
             self.console.append(f"[!] Error occurred during execution.")

@@ -21,15 +21,11 @@ A unified GUI application for Kali Linux penetration testing tools. This applica
    git clone https://github.com/honzr1234/kali-center.git
    cd kali-center
    ```
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Build and install the `.deb` package:
+2. Build the package and install it (`apt` pulls in the dependencies):
    ```bash
    chmod +x build_deb.sh
    ./build_deb.sh
-   sudo dpkg -i build_package/kali-center.deb
+   sudo apt install ./build_package/kali-center.deb
    ```
 
 ## Usage

@@ -1,55 +1,71 @@
 #!/bin/bash
-
-# Kali Command Center - .deb Build Script
+# Kali Command Center - .deb build script
 # Usage: ./build_deb.sh
+set -euo pipefail
+umask 022
 
 PROJECT_NAME="kali-center"
 VERSION="1.0"
-ARCH="amd64"
+ARCH="all"   # pure Python, nothing compiled
 BUILD_DIR="build_package"
+PKG="$BUILD_DIR/$PROJECT_NAME"
+LIB="$PKG/usr/lib/$PROJECT_NAME"
+DOC="$PKG/usr/share/doc/$PROJECT_NAME"
+
+cd "$(dirname "$(readlink -f "$0")")"
+
+command -v dpkg-deb >/dev/null || { echo "[!] dpkg-deb not found (Arch: sudo pacman -S dpkg)"; exit 1; }
+for f in main.py core core/modules/nmap.py LICENSE; do
+    [ -e "$f" ] || { echo "[!] Missing required file: $f"; exit 1; }
+done
 
 echo "[*] Cleaning up old build directory..."
-rm -rf $BUILD_DIR
-mkdir -p $BUILD_DIR/$PROJECT_NAME
+rm -rf "$BUILD_DIR"
+mkdir -p "$PKG/DEBIAN" "$LIB" "$DOC" "$PKG/usr/bin" "$PKG/usr/share/applications"
 
-# Copy source files
-cp -r core $BUILD_DIR/$PROJECT_NAME/
-cp main.py $BUILD_DIR/$PROJECT_NAME/
-cp requirements.txt $BUILD_DIR/$PROJECT_NAME/
-cp ui $BUILD_DIR/$PROJECT_NAME/ 2>/dev/null || true
+# Application code (main.py and its modules stay together so imports work)
+cp main.py "$LIB/"
+cp -r core "$LIB/"
+if [ -d ui ]; then cp -r ui "$LIB/"; fi
+find "$LIB" -name '__pycache__' -type d -prune -exec rm -rf {} +
+cp LICENSE "$DOC/copyright"
 
-# Create debian directory
-mkdir -p $BUILD_DIR/$PROJECT_NAME/debian
+# Launcher: provides the "kali-center" command
+cat > "$PKG/usr/bin/$PROJECT_NAME" <<LAUNCHER
+#!/bin/sh
+exec /usr/bin/python3 -B /usr/lib/$PROJECT_NAME/main.py "\$@"
+LAUNCHER
 
-# Create control file
-cat <<EOF > $BUILD_DIR/$PROJECT_NAME/debian/control
+# Application menu entry
+cat > "$PKG/usr/share/applications/$PROJECT_NAME.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Kali Command Center
+Comment=GUI for Kali penetration testing tools
+Exec=$PROJECT_NAME
+Icon=utilities-terminal
+Terminal=false
+Categories=System;Security;
+DESKTOP
+
+cat > "$PKG/DEBIAN/control" <<CONTROL
 Package: $PROJECT_NAME
 Version: $VERSION
 Section: utils
 Priority: optional
 Architecture: $ARCH
+Depends: python3, python3-pyside6.qtwidgets, nmap
+Recommends: aircrack-ng
 Maintainer: honzr1234 <tawerard@gmail.com>
-Description: A unified GUI for Kali penetration testing tools.
-Depends: python3, python3-pyside6, nmap, aircrack-ng
-EOF
+Description: A unified GUI for Kali penetration testing tools
+ Desktop front end for tools such as Nmap, with live console output.
+CONTROL
 
-# Create install file
-cat <<EOF > $BUILD_DIR/$PROJECT_NAME/debian/install
-main.py usr/bin/
-core/ usr/lib/$PROJECT_NAME/
-ui/ usr/share/$PROJECT_NAME/
-requirements.txt usr/share/$PROJECT_NAME/
-EOF
-
-# Create empty files for directories
-touch $BUILD_DIR/$PROJECT_NAME/debian/copyright
-touch $BUILD_DIR/$PROJECT_NAME/debian/changelog
+# Permissions
+find "$PKG" -type d -exec chmod 755 {} +
+find "$PKG" -type f -exec chmod 644 {} +
+chmod 755 "$PKG/usr/bin/$PROJECT_NAME"
 
 echo "[*] Building .deb package..."
-dpkg-deb --build $BUILD_DIR/$PROJECT_NAME
-
-if [ $? -eq 0 ]; then
-    echo "[+] Build successful: $BUILD_DIR/$PROJECT_NAME.deb"
-else
-    echo "[!] Build failed."
-fi
+dpkg-deb --root-owner-group --build "$PKG" "$BUILD_DIR/$PROJECT_NAME.deb"
+echo "[+] Build successful: $BUILD_DIR/$PROJECT_NAME.deb"
