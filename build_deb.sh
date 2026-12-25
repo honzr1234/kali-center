@@ -62,7 +62,7 @@ fi
 
 command -v dpkg-deb >/dev/null || { echo "[!] dpkg-deb not found. Install dpkg/dpkg-dev and rerun."; exit 1; }
 
-for f in main.py core core/modules/nmap.py core/modules/aircrack.py core/modules/webscan.py core/modules/netinfo.py core/modules/crypto.py ui/styles.qss LICENSE; do
+for f in main.py wordlist.txt core core/modules/nmap.py core/modules/aircrack.py core/modules/webscan.py core/modules/netinfo.py core/modules/crypto.py ui/styles.qss LICENSE; do
     [ -e "$f" ] || { echo "[!] Missing required file: $f"; exit 1; }
 done
 
@@ -70,8 +70,9 @@ echo "[*] Cleaning up old build directory..."
 rm -rf "$BUILD_DIR"
 mkdir -p "$PKG/DEBIAN" "$LIB" "$DOC" "$PKG/usr/bin" "$PKG/usr/share/applications"
 
-# Application code (main.py, core, and ui stay together so relative imports/paths work)
+# Application code (main.py, wordlist.txt, core, and ui stay together so relative imports/paths work)
 cp main.py "$LIB/"
+cp wordlist.txt "$LIB/"
 cp -r core "$LIB/"
 cp -r ui "$LIB/"
 find "$LIB" -name '__pycache__' -type d -prune -exec rm -rf {} +

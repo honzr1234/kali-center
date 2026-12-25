@@ -305,7 +305,7 @@ class MainWindow(QMainWindow):
         cap_row.addWidget(cap_browse)
 
         self.wl_input = QLineEdit()
-        self.wl_input.setPlaceholderText("/usr/share/wordlists/rockyou.txt")
+        self.wl_input.setPlaceholderText("Leave empty for bundled wordlist.txt")
         wl_browse = QPushButton("Browse")
         wl_browse.setObjectName("secondaryBtn")
         wl_browse.clicked.connect(lambda: self._browse_file(self.wl_input, "Wordlists (*.txt *.lst);;All Files (*)"))
@@ -348,7 +348,7 @@ class MainWindow(QMainWindow):
         self.web_url.setPlaceholderText("https://example.com")
 
         self.web_wordlist = QLineEdit()
-        self.web_wordlist.setPlaceholderText("/usr/share/wordlists/dirb/common.txt")
+        self.web_wordlist.setPlaceholderText("Leave empty for bundled wordlist.txt")
         wl_browse = QPushButton("Browse")
         wl_browse.setObjectName("secondaryBtn")
         wl_browse.clicked.connect(lambda: self._browse_file(self.web_wordlist, "Wordlists (*.txt);;All Files (*)"))
