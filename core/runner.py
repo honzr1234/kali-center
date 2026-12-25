@@ -1,40 +1,44 @@
 import subprocess
 import threading
-from typing import Callable
+from typing import Callable, Sequence
+
 
 class CommandRunner:
-    """Handles execution of system commands and provides real-time output."""
-    
+    """Handles execution of system commands without a shell and streams output."""
+
     @staticmethod
-    def run_command(command: list, output_callback: Callable[[str], None], on_finished: Callable[[int, str], None]):
-        """
-        Executes a command and streams the output to a callback.
-        :param command: List of command arguments (e.g., ["nmap", "-A", "192.168.1.1"])
-        :param output_callback: Function to call with each line of output.
-        :param on_finished: Function to call with (return_code, final_output).
-        """
-        def _execute():
+    def run_command(
+        command: Sequence[str],
+        output_callback: Callable[[str], None],
+        on_finished: Callable[[int, str], None],
+    ) -> None:
+        if not command or isinstance(command, str):
+            on_finished(1, "Command must be a non-empty list of arguments.")
+            return
+
+        def _execute() -> None:
             try:
-                # Use bufsize=1 and universal_newlines=True for line-by-line streaming
                 process = subprocess.Popen(
-                    command,
+                    list(command),
                     stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
-                    shell=True,
+                    shell=False,
                     text=True,
-                    bufsize=1
+                    bufsize=1,
                 )
-                
-                full_output = []
+
+                full_output: list[str] = []
+                assert process.stdout is not None
                 for line in process.stdout:
                     output_callback(line)
                     full_output.append(line)
-                
+
                 process.wait()
                 on_finished(process.returncode, "".join(full_output))
-            except Exception as e:
-                on_finished(1, str(e))
+            except FileNotFoundError:
+                on_finished(127, f"Command not found: {command[0]}")
+            except Exception as exc:
+                on_finished(1, str(exc))
 
-        # Run in a separate thread so we don't freeze the GUI
-        thread = threading.Thread(target=_execute)
+        thread = threading.Thread(target=_execute, daemon=True)
         thread.start()

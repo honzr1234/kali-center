@@ -1,0 +1,148 @@
+/* Material 3-inspired dark theme for Kali Command Center */
+
+QMainWindow, QWidget#rootWidget {
+    background-color: #111318;
+    color: #e2e2e9;
+    font-family: "Cantarell", "Noto Sans", "Segoe UI", sans-serif;
+    font-size: 13px;
+}
+
+QLabel#appTitle {
+    font-size: 22px;
+    font-weight: 700;
+    color: #d0bcff;
+}
+
+QLabel#appSubtitle {
+    font-size: 12px;
+    color: #938f99;
+}
+
+QLabel#sectionTitle {
+    font-size: 16px;
+    font-weight: 600;
+    color: #e6e0e9;
+}
+
+QLabel#mutedLabel {
+    color: #a4a7b2;
+    font-size: 12px;
+}
+
+QFrame#card {
+    background-color: #1d2028;
+    border: 1px solid #2e3340;
+    border-radius: 14px;
+}
+
+QFrame#sidebar {
+    background-color: #171920;
+    border-right: 1px solid #282c36;
+}
+
+QPushButton#navBtn {
+    background-color: transparent;
+    color: #c4c6d0;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+QPushButton#navBtn:hover {
+    background-color: #252936;
+    color: #ffffff;
+}
+
+QPushButton#navBtn:checked {
+    background-color: #4f378b;
+    color: #f3ecff;
+    font-weight: 600;
+}
+
+QPushButton {
+    background-color: #6750a4;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-weight: 600;
+}
+
+QPushButton:hover {
+    background-color: #7c64bd;
+}
+
+QPushButton:pressed {
+    background-color: #553f91;
+}
+
+QPushButton:disabled {
+    background-color: #2d313d;
+    color: #6e7280;
+}
+
+QPushButton#secondaryBtn {
+    background-color: #2a2e3a;
+    color: #e2e2e9;
+    border: 1px solid #3c4152;
+}
+
+QPushButton#secondaryBtn:hover {
+    background-color: #353a4a;
+}
+
+QPushButton#dangerBtn {
+    background-color: #8c1d18;
+    color: #f9dedc;
+}
+
+QPushButton#dangerBtn:hover {
+    background-color: #b3261e;
+}
+
+QLineEdit, QComboBox {
+    background-color: #12141a;
+    color: #e2e2e9;
+    border: 1px solid #3c4152;
+    border-radius: 8px;
+    padding: 7px 10px;
+    selection-background-color: #4f378b;
+}
+
+QLineEdit:focus, QComboBox:focus {
+    border: 1px solid #d0bcff;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #1d2028;
+    color: #e2e2e9;
+    selection-background-color: #4f378b;
+    border: 1px solid #3c4152;
+}
+
+QTextEdit#console {
+    background-color: #0b0d11;
+    color: #7ee787;
+    border: 1px solid #2e3340;
+    border-radius: 10px;
+    padding: 8px;
+    font-family: "JetBrains Mono", "Fira Code", "DejaVu Sans Mono", monospace;
+    font-size: 12px;
+}
+
+QScrollArea {
+    border: none;
+    background-color: transparent;
+}
+
+QLabel#statusBadge {
+    color: #c4c6d0;
+    font-size: 12px;
+    padding: 4px 10px;
+    background-color: #1d2028;
+    border: 1px solid #2e3340;
+    border-radius: 8px;
+}
