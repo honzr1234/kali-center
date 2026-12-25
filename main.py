@@ -169,6 +169,11 @@ class MainWindow(QMainWindow):
 
         content_layout.addWidget(self.pages, stretch=1)
 
+        self.console = QTextEdit()
+        self.console.setObjectName("console")
+        self.console.setReadOnly(True)
+        self.console.setMinimumHeight(220)
+
         console_header = QHBoxLayout()
         console_title = QLabel("System Console")
         console_title.setObjectName("sectionTitle")
@@ -196,11 +201,6 @@ class MainWindow(QMainWindow):
             console_header.addWidget(b)
 
         content_layout.addLayout(console_header)
-
-        self.console = QTextEdit()
-        self.console.setObjectName("console")
-        self.console.setReadOnly(True)
-        self.console.setMinimumHeight(220)
         content_layout.addWidget(self.console, stretch=1)
 
         outer.addWidget(content, stretch=1)
